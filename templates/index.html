@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fraud Detection Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-950 text-gray-100 min-h-screen flex items-center justify-center p-6">
+  <div class="w-full max-w-md">
+    <div class="mb-8">
+      <h1 class="text-2xl font-bold text-white">Credit Card Fraud Detection</h1>
+      <p class="text-gray-400 text-sm mt-1">XGBoost model, 89% precision / 84% recall on held-out test data</p>
+    </div>
+
+    <form method="post" action="/predict" class="bg-gray-900 border border-gray-800 rounded-xl p-6 space-y-4">
+      <div>
+        <label for="sample_choice" class="block text-sm font-medium text-gray-300 mb-1">
+          Select a real transaction from the test set
+        </label>
+        <select name="sample_choice" id="sample_choice" required class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white
+                           focus:outline-none focus:ring-2 focus:ring-blue-500">
+          {% for s in samples %}
+          <option value="{{ s }}">{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label for="amount_override" class="block text-sm font-medium text-gray-300 mb-1">
+          Override amount ($) — optional, leave blank to use original
+        </label>
+        <input type="number" step="any" name="amount_override" id="amount_override" placeholder="e.g. 500" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white
+                           focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+
+      <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 transition-colors text-white font-semibold
+                       py-2.5 rounded-lg">
+        Run Prediction
+      </button>
+    </form>
+
+    {% if result %}
+    <div
+      class="mt-6 rounded-xl p-5 border
+            {{ 'bg-red-950/40 border-red-800' if result.prediction == 'FRAUD' else 'bg-green-950/40 border-green-800' }}">
+      <div class="flex items-center justify-between">
+        <span class="text-lg font-bold {{ 'text-red-400' if result.prediction == 'FRAUD' else 'text-green-400' }}">
+          Model predicted: {{ result.prediction }}
+        </span>
+        <span class="text-gray-300 text-sm">{{ result.probability }}</span>
+      </div>
+      <div class="mt-3 pt-3 border-t border-gray-700 text-sm">
+        <p class="text-gray-400">Actual label: <span class="font-semibold text-gray-200">{{ result.true_label }}</span>
+        </p>
+        <p class="mt-1 font-semibold {{ 'text-green-400' if result.correct else 'text-red-400' }}">
+          {{ 'Model was correct ✓' if result.correct else 'Model was wrong ✗' }}
+        </p>
+        <p class="mt-2 text-gray-500">Amount: ${{ result.amount_used }} | Time: {{ result.time_used }}s</p>
+      </div>
+    </div>
+    {% endif %}
+
+    <p class="mt-6 text-xs text-gray-500 leading-relaxed">
+      This demo uses real transactions from the held-out test set (with their true 28 anonymized
+      behavioral features), since those features can't be meaningfully typed in by hand. You can
+      optionally override the Amount to see how it shifts the model's prediction.
+    </p>
+  </div>
+</body>
+
+</html>
